@@ -77,6 +77,8 @@ export default defineConfig({
       command: "npm run dev",
       cwd: "./server",
       port: 4000,
+      // The same value CI uses: the suite makes more auth calls than the production limit of 5 per 10 minutes allows
+      env: { AUTH_RATE_LIMIT_MAX: "100" },
       reuseExistingServer: !process.env.CI,
     },
     {
