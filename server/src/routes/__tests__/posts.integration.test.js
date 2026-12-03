@@ -28,12 +28,13 @@ test("full flow: register, publish, and browse (US-01, US-03, US-04 validation)"
 
     expect(registerRes.status).toBe(201);
     const { user, accessToken } = registerRes.body;
+    expect(user).toEqual({ id: expect.any(String), displayName: "Alice" });
 
     // Act: publish a real post as that user
     const publishRes = await request(app)
         .post("/api/posts")
         .set("Authorization", `Bearer ${accessToken}`)
-        .send({ authorId: user.id, title: "Hello, Inkwell", body: "My first real post." });
+        .send({ title: "Hello, Inkwell", body: "My first real post." });
 
     expect(publishRes.status).toBe(201);
 
@@ -75,5 +76,5 @@ test("registration and login work together end-to-end (US-01 and US-02 integrati
   // Assert
   expect(loginRes.status).toBe(200);
   expect(loginRes.body.accessToken).toBeDefined();
-  expect(loginRes.body.user.email).toBe("user@example.com");
+  expect(loginRes.body.user).toEqual({ id: expect.any(String), displayName: "Test User" });
 });

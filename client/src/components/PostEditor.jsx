@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getToken, getUser } from "../lib/auth";
+import { getToken } from "../lib/auth";
+import { useAuth } from "../lib/auth-context";
 
 const STATES = { IDLE: "idle", EDITING: "editing", PUBLISHING: "publishing" };
 
@@ -11,6 +12,7 @@ export function PostEditor() {
     const [title, setTitle] = useState("");
     const [body, setBody] = useState("");
     const [errorMessage, setErrorMessage] = useState(null);
+    const { signOut } = useAuth();
     const navigate = useNavigate();
 
     async function handlePublish() {
@@ -24,8 +26,15 @@ export function PostEditor() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${getToken()}`,
                 },
-                body: JSON.stringify({ title, body, authorId: getUser()?.id }),
+                body: JSON.stringify({ title, body }),
             });
+
+            if (response.status === 401) {
+                // Lecture 22: the 15-minute access token (Lecture 6) has expired.
+                signOut();
+                navigate("/login");
+                return;
+            }
 
             if (!response.ok) {
                 const { error } = await response.json();
@@ -33,6 +42,7 @@ export function PostEditor() {
                 setStatus(STATES.EDITING);
                 return;
             }
+            
             navigate("/");
         } catch {
             setErrorMessage("Something went wrong. Please try again.");
